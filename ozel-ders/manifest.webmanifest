@@ -1,0 +1,22 @@
+{
+ "name": "Özel Ders Defteri",
+ "short_name": "Ders Defteri",
+ "lang": "tr",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0a0718",
+ "theme_color": "#0a0718",
+ "icons": [
+  {
+   "src": "ikon.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "ikon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

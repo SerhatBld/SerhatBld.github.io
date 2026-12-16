@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Özel Ders Defteri</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ders Defteri">
+<meta name="theme-color" content="#0a0718">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikon.png">
+<link rel="icon" type="image/png" href="ikon.png">
+<style>
+:root{--bg:#f3f1fa;--card:#fff;--soft:#f0ecfb;--ink:#241f38;--muted:#655f7d;--acc:#5b3fc4;--accsoft:#e7dffc;--line:#dfd9f0;--good:#1c7a4a;--goodsoft:#dcf0e4;--bad:#b4471d;--badsoft:#fbe5d8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh}
+.app{max-width:640px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(40px + env(safe-area-inset-bottom))}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.top h1{font-size:1.25em;margin:0}
+.btn{border:2px solid var(--line);background:var(--card);padding:11px 15px;border-radius:14px;font-weight:800;min-height:48px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.ok{background:var(--goodsoft);border-color:var(--goodsoft);color:var(--good)}
+.btn.wa{background:#1fa855;border-color:#1fa855;color:#fff}
+.btn.sm{padding:8px 12px;min-height:42px;font-size:.88em}
+.btn.block{width:100%;margin-top:10px}
+.btn.danger{color:var(--bad)}
+.hero{background:var(--acc);color:#fff;border-radius:22px;padding:18px;margin-bottom:14px}
+.hero .l{font-weight:700;opacity:.9}.hero .n{font-size:2.5em;font-weight:800;line-height:1.1;margin:4px 0 6px}
+.hero .d{font-size:.88em;opacity:.9}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.st .h{display:flex;justify-content:space-between;align-items:center;gap:8px;border:0;background:none;padding:0 0 12px;width:100%;text-align:left}
+.st .h b{font-size:1.1em;overflow-wrap:anywhere;min-width:0}.st .h small{display:block;color:var(--muted);font-size:.78em}
+.chip{border-radius:99px;padding:5px 12px;font-weight:800;font-size:.84em;white-space:nowrap}
+.chip.bad{background:var(--badsoft);color:var(--bad)}.chip.good{background:var(--goodsoft);color:var(--good)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.demo{background:var(--accsoft);border:2px solid var(--acc);border-radius:14px;padding:10px 12px;margin-bottom:12px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:.88em;font-weight:700}
+.fld{display:block;margin-bottom:12px}
+.fld>span{display:block;font-size:.85em;color:var(--muted);font-weight:700;margin-bottom:4px}
+.fld input{width:100%;border:2px solid var(--line);background:var(--soft);border-radius:14px;padding:12px 14px;min-height:54px;outline:none}
+.fld input:focus{border-color:var(--acc)}
+.center{text-align:center}.muted{color:var(--muted);font-size:.85em}
+.bg{position:fixed;inset:0;background:rgba(20,12,45,.5);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);border-radius:22px 22px 0 0;width:100%;max-width:560px;max-height:92vh;overflow:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet h2{font-size:1.2em;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.x{border:2px solid var(--line);background:var(--card);border-radius:12px;width:46px;height:46px;font-size:1.3em;flex:none}
+.it{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.it .m{flex:1;min-width:0}.it .m span{display:block;font-size:.82em;color:var(--muted)}
+.it b.p{color:var(--good)}
+.mini{border:0;background:none;color:var(--bad);font-weight:700;min-height:42px;padding:6px}
+textarea{width:100%;min-height:170px;border:2px solid var(--line);border-radius:14px;padding:12px;background:var(--soft);font:inherit;font-size:.9em}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 16px;border-radius:14px;z-index:60;font-weight:700;width:max-content;max-width:92vw}
+body.big{font-size:21px}
+.mini.n{color:var(--muted)}
+/* 1.1: cam tema */
+:root{color-scheme:dark;--bg:#0a0718;--card:rgba(20,13,44,.75);--soft:rgba(255,255,255,.09);--ink:#f5f2ff;--muted:#c7bee6;--acc:#9b7bff;--accsoft:rgba(48,28,110,.84);--line:rgba(255,255,255,.17);--good:#6fe0a4;--goodsoft:rgba(98,217,154,.18);--bad:#ff9a78;--badsoft:rgba(255,140,105,.18);--blur:blur(16px) saturate(140%)}
+html{background:#0a0718}
+body{background:transparent}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:#0a0718 url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgMTQwMCIgcHJlc2VydmVBc3BlY3RSYXRpbz0ieE1pZFlNYXggc2xpY2UiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0icyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzBhMDcxOCIvPjxzdG9wIG9mZnNldD0iMC41NSIgc3RvcC1jb2xvcj0iIzFiMTE0NSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzJkMWI2MyIvPjwvbGluZWFyR3JhZGllbnQ+PHJhZGlhbEdyYWRpZW50IGlkPSJpc2lrIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM4YjVjZmYiIHN0b3Atb3BhY2l0eT0iMC41Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjOGI1Y2ZmIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0ia29uaSIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZDU4YSIgc3RvcC1vcGFjaXR5PSIuMzgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZmQ1OGEiIHN0b3Atb3BhY2l0eT0iLjAzIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjgwMCIgaGVpZ2h0PSIxNDAwIiBmaWxsPSJ1cmwoI3MpIi8+PGNpcmNsZSBjeD0iNjQ0IiBjeT0iNzMiIHI9IjIuMyIgZmlsbD0iI2ZmZiIgZmlsbC1vcGFjaXR5PSIwLjUwIi8+PGNpcmNsZSBjeD0iNjU4IiBjeT0iMjk3IiByPSIyLjIiIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC42NyIvPjxjaXJjbGUgY3g9IjU4MiIgY3k9IjYzNSIgcj0iMi4xIiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuMzEiLz48Y2lyY2xlIGN4PSI1NzYiIGN5PSIxMDgiIHI9IjAuOCIgZmlsbD0iI2ZmZiIgZmlsbC1vcGFjaXR5PSIwLjc3Ii8+PGNpcmNsZSBjeD0iNzY0IiBjeT0iNDAiIHI9IjAuNyIgZmlsbD0iI2ZmZiIgZmlsbC1vcGFjaXR5PSIwLjM2Ii8+PGNpcmNsZSBjeD0iNzUzIiBjeT0iNjA5IiByPSIyLjMiIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4zNyIvPjxjaXJjbGUgY3g9IjE1OSIgY3k9IjIxIiByPSIxLjQiIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC41NCIvPjxjaXJjbGUgY3g9IjExMyIgY3k9IjIyNiIgcj0iMS41IiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuMzQiLz48Y2lyY2xlIGN4PSI0NCIgY3k9IjMxIiByPSIwLjgiIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC41OCIvPjxjaXJjbGUgY3g9IjM3NCIgY3k9IjU2NiIgcj0iMS45IiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuNTEiLz48Y2lyY2xlIGN4PSI1NjAiIGN5PSIyNzIiIHI9IjEuNyIgZmlsbD0iI2ZmZiIgZmlsbC1vcGFjaXR5PSIwLjc4Ii8+PGNpcmNsZSBjeD0iNjE3IiBjeT0iNjczIiByPSIxLjkiIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC41NiIvPjxjaXJjbGUgY3g9IjY0MiIgY3k9IjEyMCIgcj0iMC43IiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuNjQiLz48Y2lyY2xlIGN4PSI1MTciIGN5PSIzMDIiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgZmlsbC1vcGFjaXR5PSIwLjQzIi8+PGNpcmNsZSBjeD0iMzk2IiBjeT0iODUiIHI9IjAuNyIgZmlsbD0iI2ZmZiIgZmlsbC1vcGFjaXR5PSIwLjI1Ii8+PGNpcmNsZSBjeD0iMjgzIiBjeT0iMjQxIiByPSIxLjAiIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC41OCIvPjxjaXJjbGUgY3g9IjEwMCIgY3k9IjM3IiByPSIwLjYiIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC43MCIvPjxjaXJjbGUgY3g9IjY5NiIgY3k9IjMxIiByPSIyLjAiIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4zOSIvPjxjaXJjbGUgY3g9IjMyMiIgY3k9IjYzNiIgcj0iMi4wIiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuMjEiLz48Y2lyY2xlIGN4PSI3OTUiIGN5PSIxNDQiIHI9IjEuOCIgZmlsbD0iI2ZmZiIgZmlsbC1vcGFjaXR5PSIwLjQ2Ii8+PGNpcmNsZSBjeD0iMjciIGN5PSIxMjEiIHI9IjIuMCIgZmlsbD0iI2ZmZiIgZmlsbC1vcGFjaXR5PSIwLjY1Ii8+PGNpcmNsZSBjeD0iMTk5IiBjeT0iNjAwIiByPSIyLjEiIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4zOSIvPjxjaXJjbGUgY3g9IjM2NyIgY3k9IjIwOSIgcj0iMS4xIiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuNzMiLz48Y2lyY2xlIGN4PSI2OTYiIGN5PSI0NzUiIHI9IjEuNSIgZmlsbD0iI2ZmZiIgZmlsbC1vcGFjaXR5PSIwLjcyIi8+PGNpcmNsZSBjeD0iNjU2IiBjeT0iNTY5IiByPSIyLjAiIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC43OCIvPjxjaXJjbGUgY3g9IjU1MyIgY3k9IjIwMCIgcj0iMS45IiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuMzkiLz48Y2lyY2xlIGN4PSI2OTEiIGN5PSIxMTQiIHI9IjIuMSIgZmlsbD0iI2ZmZiIgZmlsbC1vcGFjaXR5PSIwLjYwIi8+PGNpcmNsZSBjeD0iNjUzIiBjeT0iMzI3IiByPSIyLjAiIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC43MCIvPjxjaXJjbGUgY3g9IjM0IiBjeT0iMTYyIiByPSIxLjAiIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4yMSIvPjxjaXJjbGUgY3g9IjQ2MiIgY3k9IjU2OCIgcj0iMS43IiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuNzEiLz48Y2lyY2xlIGN4PSI2OTIiIGN5PSI1NjkiIHI9IjEuMCIgZmlsbD0iI2ZmZiIgZmlsbC1vcGFjaXR5PSIwLjU0Ii8+PGNpcmNsZSBjeD0iMzY4IiBjeT0iMjcwIiByPSIxLjYiIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC42NSIvPjxjaXJjbGUgY3g9IjQxNCIgY3k9IjI2OSIgcj0iMS41IiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuMzUiLz48Y2lyY2xlIGN4PSI1NjMiIGN5PSI1NDAiIHI9IjEuMSIgZmlsbD0iI2ZmZiIgZmlsbC1vcGFjaXR5PSIwLjM1Ii8+PGNpcmNsZSBjeD0iNDkxIiBjeT0iMzg2IiByPSIyLjMiIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC41NCIvPjxjaXJjbGUgY3g9IjI1MyIgY3k9IjQyMCIgcj0iMS42IiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuNTgiLz48Y2lyY2xlIGN4PSI0NTciIGN5PSIxMTMiIHI9IjEuMCIgZmlsbD0iI2ZmZiIgZmlsbC1vcGFjaXR5PSIwLjI3Ii8+PGNpcmNsZSBjeD0iMjY3IiBjeT0iNDQ0IiByPSIyLjIiIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC41OSIvPjxjaXJjbGUgY3g9IjMxMSIgY3k9IjI0MyIgcj0iMS4zIiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuMjgiLz48Y2lyY2xlIGN4PSIxMjQiIGN5PSIzNyIgcj0iMS41IiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuNDMiLz48Y2lyY2xlIGN4PSI3MyIgY3k9IjQ0NCIgcj0iMS4zIiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuNDciLz48Y2lyY2xlIGN4PSI4MCIgY3k9IjU4OCIgcj0iMS4xIiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuMzgiLz48Y2lyY2xlIGN4PSI5NyIgY3k9IjE0MiIgcj0iMS40IiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuMzIiLz48Y2lyY2xlIGN4PSI0ODYiIGN5PSI0MDUiIHI9IjIuMCIgZmlsbD0iI2ZmZiIgZmlsbC1vcGFjaXR5PSIwLjY3Ii8+PGNpcmNsZSBjeD0iMzk0IiBjeT0iNjA3IiByPSIxLjgiIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4yNyIvPjxjaXJjbGUgY3g9IjQ5OSIgY3k9IjUxNSIgcj0iMi4yIiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuNTUiLz48Y2lyY2xlIGN4PSI3NzQiIGN5PSIyMDMiIHI9IjIuNCIgZmlsbD0iI2ZmZiIgZmlsbC1vcGFjaXR5PSIwLjIyIi8+PGNpcmNsZSBjeD0iODMiIGN5PSIyMTUiIHI9IjIuMSIgZmlsbD0iI2ZmZiIgZmlsbC1vcGFjaXR5PSIwLjc0Ii8+PGNpcmNsZSBjeD0iNTc5IiBjeT0iMzgzIiByPSIxLjAiIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC41MiIvPjxjaXJjbGUgY3g9IjYyMSIgY3k9IjEzMCIgcj0iMi4xIiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuNjEiLz48Y2lyY2xlIGN4PSI0NjUiIGN5PSI2NjYiIHI9IjEuMiIgZmlsbD0iI2ZmZiIgZmlsbC1vcGFjaXR5PSIwLjIyIi8+PGNpcmNsZSBjeD0iNTg4IiBjeT0iMzYwIiByPSIxLjciIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC42MiIvPjxjaXJjbGUgY3g9IjU0NSIgY3k9IjMyIiByPSIxLjkiIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC43OSIvPjxjaXJjbGUgY3g9IjY3NyIgY3k9IjQ3NiIgcj0iMS42IiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuMzMiLz48Y2lyY2xlIGN4PSI1MDQiIGN5PSIzOTciIHI9IjEuNCIgZmlsbD0iI2ZmZiIgZmlsbC1vcGFjaXR5PSIwLjIxIi8+PGNpcmNsZSBjeD0iNjkwIiBjeT0iNDU3IiByPSIyLjQiIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4zOCIvPjxjaXJjbGUgY3g9IjU5NSIgY3k9IjY1NyIgcj0iMS42IiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuNTciLz48Y2lyY2xlIGN4PSIxNTgiIGN5PSIxNjkiIHI9IjEuNCIgZmlsbD0iI2ZmZiIgZmlsbC1vcGFjaXR5PSIwLjQ2Ii8+PGNpcmNsZSBjeD0iMzgiIGN5PSIzOTciIHI9IjIuMCIgZmlsbD0iI2ZmZiIgZmlsbC1vcGFjaXR5PSIwLjcwIi8+PGNpcmNsZSBjeD0iNjgiIGN5PSIyMTQiIHI9IjEuNyIgZmlsbD0iI2ZmZiIgZmlsbC1vcGFjaXR5PSIwLjQ1Ii8+PGNpcmNsZSBjeD0iMjU0IiBjeT0iMjAzIiByPSIwLjciIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC40MiIvPjxjaXJjbGUgY3g9IjM0NiIgY3k9IjQ0NSIgcj0iMS41IiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuNTMiLz48Y2lyY2xlIGN4PSIzNDYiIGN5PSI0MzYiIHI9IjIuMiIgZmlsbD0iI2ZmZiIgZmlsbC1vcGFjaXR5PSIwLjc3Ii8+PGNpcmNsZSBjeD0iMzcwIiBjeT0iNTgzIiByPSIyLjQiIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC41OSIvPjxjaXJjbGUgY3g9IjMyNCIgY3k9IjQ0MCIgcj0iMC43IiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuMzciLz48Y2lyY2xlIGN4PSIyMyIgY3k9IjU4OCIgcj0iMC44IiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuMzQiLz48Y2lyY2xlIGN4PSI1MzMiIGN5PSIxNTUiIHI9IjEuMSIgZmlsbD0iI2ZmZiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PGNpcmNsZSBjeD0iNjA4IiBjeT0iMjE1IiByPSIxLjciIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC42NSIvPjxjaXJjbGUgY3g9IjExIiBjeT0iNTc4IiByPSIyLjIiIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC42NiIvPjxjaXJjbGUgY3g9Ijc2MyIgY3k9IjUxIiByPSIwLjkiIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4yMiIvPjxlbGxpcHNlIGN4PSI2MDAiIGN5PSI4ODAiIHJ4PSI1MjAiIHJ5PSI1MjAiIGZpbGw9InVybCgjaXNpaykiLz48cGF0aCBkPSJNNTk1IDgwMCA0MTAgMTE4MGgzNzV6IiBmaWxsPSJ1cmwoI2tvbmkpIi8+PGcgc3Ryb2tlPSIjMDkwNjE1IiBzdHJva2Utd2lkdGg9IjE4IiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiPjxwYXRoIGQ9Ik03MzUgMTE3NVY5NjBMNjQ1IDc3NSIvPjwvZz48cGF0aCBkPSJNNTQ1IDgyMGMtOC03NSAzMC0xMTAgOTUtMTA1czk1IDUwIDg1IDEyMHoiIGZpbGw9IiMwOTA2MTUiLz48ZWxsaXBzZSBjeD0iNjM1IiBjeT0iODI2IiByeD0iODgiIHJ5PSIxNiIgZmlsbD0iI2ZmZDU4YSIvPjxnPjxyZWN0IHg9IjkwIiB5PSIxMTA1IiB3aWR0aD0iMzAwIiBoZWlnaHQ9IjcwIiByeD0iMTQiIGZpbGw9IiMzYzJhODYiLz48cmVjdCB4PSIxMTUiIHk9IjEwMzciIHdpZHRoPSIyODAiIGhlaWdodD0iNjgiIHJ4PSIxNCIgZmlsbD0iIzZiNGZlMCIvPjxyZWN0IHg9IjgwIiB5PSI5NzMiIHdpZHRoPSIyOTAiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0iIzI3MWE1YyIvPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iLjE2Ij48cmVjdCB4PSIxMjUiIHk9IjExMzAiIHdpZHRoPSIxNDAiIGhlaWdodD0iMTYiIHJ4PSI4Ii8+PHJlY3QgeD0iMTUwIiB5PSIxMDYyIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjE2IiByeD0iOCIvPjxyZWN0IHg9IjExNSIgeT0iOTk3IiB3aWR0aD0iMTMwIiBoZWlnaHQ9IjE2IiByeD0iOCIvPjwvZz48L2c+PHJlY3QgeT0iMTE3NSIgd2lkdGg9IjgwMCIgaGVpZ2h0PSIyMjUiIGZpbGw9IiMwYjA3MTkiLz48cmVjdCB5PSIxMTc1IiB3aWR0aD0iODAwIiBoZWlnaHQ9IjUiIGZpbGw9IiM4YjZjZmYiIGZpbGwtb3BhY2l0eT0iLjQ1Ii8+PC9zdmc+) center bottom/cover no-repeat}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(3,4,10,.25);pointer-events:none}
+.card,.btn:not(.pri):not(.wa),.hero{-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.card{box-shadow:0 8px 24px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.09)}
+.hero{background:linear-gradient(140deg,rgba(124,92,255,.93),rgba(74,42,190,.92));box-shadow:0 8px 24px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.16)}
+.sheet{background:#150e2e;border:1px solid var(--line);border-bottom:0}
+.btn.wa{background:#178a44;border-color:#178a44}
+.fld input::placeholder{color:#9d9aab}
+.toast{background:#f5f4f8;color:#15121f}
+.btn.ok{border-color:rgba(98,217,154,.3)}
+@media (prefers-reduced-transparency:reduce){:root{--card:#150e2e;--blur:none}}
+</style>
+</head>
+<body>
+<div class="app" id="main"></div>
+<div id="sheet"></div>
+<div id="toast"></div>
+<input type="file" id="file" accept="application/json,.json" hidden>
+<script>
+(function(){
+'use strict';
+var KEY='bdl-ozel-ders-v1';
+var AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+function $(s){return document.querySelector(s)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function uid(){return Math.random().toString(36).slice(2,11)}
+function ds(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function fmt(s){var a=s.split('-');return (+a[2])+' '+AY[a[1]-1]}
+function tl(n){return (+n).toLocaleString('tr-TR',{maximumFractionDigits:2})+' ₺'}
+function num(x){x=parseFloat(String(x).replace(',','.'));return isFinite(x)?x:null}
+function isDate(s){return typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)}
+function def(){return {ornek:false,ogr:[],har:[]}}
+function clean(o){var d=def();if(!o||typeof o!=='object')return d;d.ornek=!!o.ornek;var ids={};
+ (Array.isArray(o.ogr)?o.ogr:[]).forEach(function(x){if(x&&typeof x.id==='string'&&x.id&&!ids[x.id]){ids[x.id]=1;d.ogr.push({id:x.id,ad:String(x.ad||'Öğrenci').slice(0,40),ucret:Math.max(0,num(x.ucret)||0)})}});
+ (Array.isArray(o.har)?o.har:[]).forEach(function(x){if(x&&ids[x.s]&&isDate(x.d)&&num(x.tutar)>=0)d.har.push({id:String(x.id||uid()),s:x.s,t:x.t==='odeme'?'odeme':'ders',tutar:num(x.tutar),d:x.d})});
+ return d}
+var S,kalici=true;
+var ham=null;try{ham=localStorage.getItem(KEY);S=clean(JSON.parse(ham))}catch(e){S=def();if(ham)try{localStorage.setItem(KEY+'-bozuk',ham)}catch(x){}}
+function ek(k,v){try{if(v===undefined)return localStorage.getItem(KEY+k)||'';localStorage.setItem(KEY+k,v)}catch(e){}return ''}
+function yazi(){document.body.className=ek('-yazi')==='1'?'big':''}
+var SNAP=null;
+function silindi(t,snap){SNAP=snap;var e=$('#toast');e.innerHTML='<div class="toast">'+esc(t)+' <button class="btn sm" data-act="snapgeri" style="margin-left:8px;color:#241f38">Geri al</button></div>';clearTimeout(toast.t);toast.t=setTimeout(function(){e.innerHTML='';SNAP=null},7000)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));kalici=true}catch(e){kalici=false}render()}
+function ogr(id){return S.ogr.filter(function(x){return x.id===id})[0]}
+function borc(id){var b=0;S.har.forEach(function(h){if(h.s===id)b+=h.t==='ders'?h.tutar:-h.tutar});return Math.round(b*100)/100}
+function chip(b){return b>0?'<span class="chip bad">'+tl(b)+' borcu var</span>':b<0?'<span class="chip good">'+tl(-b)+' peşin</span>':'<span class="chip good">Borcu yok</span>'}
+function toast(t,geri){var e=$('#toast');e.innerHTML='<div class="toast">'+esc(t)+(geri?' <button class="btn sm" data-act="gerial" data-id="'+geri+'" style="margin-left:8px;color:#241f38">Geri al</button>':'')+'</div>';clearTimeout(toast.t);toast.t=setTimeout(function(){e.innerHTML=''},geri?5000:2800)}
+function F(l,n,t,v,x){return '<label class="fld"><span>'+l+'</span><input name="'+n+'" type="'+t+'" value="'+esc(v==null?'':v)+'" '+(x||'')+'></label>'}
+function open_(h){$('#sheet').innerHTML='<div class="bg" data-act="bg"><div class="sheet" role="dialog" aria-modal="true">'+h+'</div></div>'}
+function close_(){$('#sheet').innerHTML=''}
+function bas(t){return '<h2><span>'+t+'</span><button class="x" data-act="kapat" aria-label="Kapat">×</button></h2>'}
+
+function yedekNot(){if(S.ornek||S.har.length<5)return '';var y=ek('-yedek'),g=isDate(y)?Math.floor((Date.now()-new Date(y).getTime())/864e5):null;if(g!==null&&g<=30)return '';return '<div class="demo">'+(g===null?'Henüz hiç yedek almadın.':'Son yedeğin '+g+' gün önce.')+' Telefon bozulursa defter gider.<button class="btn sm" data-act="yedek">Yedek al</button></div>'}
+function render(){var h='';
+ if(!kalici)h+='<div class="demo">Tarayıcı kayda izin vermiyor. Gizli sekmeden çıkıp tekrar açın.</div>';
+ if(!S.ogr.length){
+  h+='<div class="hero"><div class="l">Özel Ders Defteri</div><div class="n" style="font-size:1.7em">Kim sana ne kadar borçlu?</div><div class="d">Ders bitince bir dokun. Gerisini defter hesaplasın.</div></div>';
+  h+='<form class="card" data-form="ogr">'+F('İlk öğrencin kim?','ad','text','','maxlength="40" placeholder="örn. Elif" required')+F('Bir dersi kaç lira?','ucret','number','','inputmode="decimal" min="0" step="any" placeholder="örn. 600" required')+'<button class="btn pri block">Başla</button></form>';
+  h+='<div class="center"><button class="btn" data-act="ornek">Önce örnekle bak</button></div><p class="muted center">Üyelik yok. Yazdıkların yalnızca bu cihazda kalır.<br><button class="btn sm" data-act="yukle" style="margin-top:10px">Yedeğim var</button></p>';
+ }else{
+  if(S.ornek)h+='<div class="demo">Bunlar örnek öğrenciler.<button class="btn sm pri" data-act="kendi">Kendi defterimle başla</button></div>';
+  h+='<div class="top"><h1>Özel Ders Defteri</h1><button class="btn sm" data-act="ayar">Ayarlar</button></div>'+yedekNot();
+  var al=0,ay=ds(new Date()).slice(0,7),kz=0,ds_=0;S.ogr.forEach(function(o){al+=Math.max(0,borc(o.id))});
+  S.har.forEach(function(x){if(x.d.slice(0,7)===ay){if(x.t==='odeme')kz+=x.tutar;else ds_++}});
+  h+='<div class="hero"><div class="l">Alacağın para</div><div class="n">'+tl(al)+'</div><div class="d">'+AY[new Date().getMonth()]+': '+ds_+' ders yaptın, '+tl(kz)+' eline geçti</div></div>';
+  S.ogr.slice().sort(function(a,b){return borc(b.id)-borc(a.id)}).forEach(function(o){
+   h+='<div class="card st"><button class="h" data-act="detay" data-id="'+o.id+'"><b>'+esc(o.ad)+'<small>dersi '+tl(o.ucret)+' · geçmiş ›</small></b>'+chip(borc(o.id))+'</button><div class="two"><button class="btn pri" data-act="ders" data-id="'+o.id+'">+ Ders yaptık</button><button class="btn ok" data-act="odedi" data-id="'+o.id+'">₺ Ödedi</button></div></div>'});
+  h+='<button class="btn block" data-act="yeni">+ Öğrenci ekle</button>';
+ }
+ $('#main').innerHTML=h}
+
+function detay(id){var o=ogr(id);if(!o)return close_();
+ var l=S.har.filter(function(x){return x.s===id}).sort(function(a,b){return a.d<b.d?1:-1});
+ var h=bas(esc(o.ad))+'<p style="margin-top:0">'+chip(borc(id))+'</p><button class="btn wa block" style="margin-top:0" data-act="dokum" data-id="'+id+'">Veliye döküm gönder</button><div class="two" style="margin-top:8px"><button class="btn" data-act="eski" data-id="'+id+'">Başka günün dersi</button><button class="btn" data-act="duz" data-id="'+id+'">Adı / ücreti değiştir</button></div>';
+ if(!l.length)h+='<p class="muted">Henüz ders ya da ödeme yok.</p>';
+ l.forEach(function(x){h+='<div class="it"><div class="m">'+(x.t==='ders'?'Ders':'Ödeme')+'<span>'+fmt(x.d)+'</span></div><b'+(x.t==='odeme'?' class="p"':'')+'>'+(x.t==='odeme'?'− ':'')+tl(x.tutar)+'</b><button class="mini n" data-act="hduz" data-id="'+x.id+'">Düzelt</button><button class="mini" data-act="hsil" data-id="'+x.id+'">Sil</button></div>'});
+ open_(h)}
+function dokum(id){var o=ogr(id),l=S.har.filter(function(x){return x.s===id}).sort(function(a,b){return a.d<b.d?-1:1}),b=borc(id),t=['Merhaba, '+o.ad+' ile derslerimizin dökümü:',''];
+ l.slice(-15).forEach(function(x){t.push('• '+fmt(x.d)+'  '+(x.t==='ders'?'ders  '+tl(x.tutar):'ödeme alındı  '+tl(x.tutar)))});
+ t.push('',b>0?'Kalan: '+tl(b):b<0?'Peşin kalan: '+tl(-b):'Hesabımız kapalı, teşekkürler.');return t.join('\n')}
+function kopyala(t){function fb(){var a=$('#sheet textarea');if(!a)return false;a.select();try{return document.execCommand('copy')}catch(e){return false}}
+ if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t).then(function(){return true},fb);return Promise.resolve(fb())}
+function ornek(){var T=new Date();function g(n){return ds(new Date(T.getFullYear(),T.getMonth(),T.getDate()-n))}
+ var d=def();d.ornek=true;d.ogr=[{id:'a',ad:'Elif (8. sınıf matematik)',ucret:600},{id:'b',ad:'Kerem (İngilizce)',ucret:500},{id:'c',ad:'Zeynep (fizik)',ucret:750}];
+ [['a','ders',600,24],['a','ders',600,17],['a','odeme',1200,16],['a','ders',600,10],['a','ders',600,3],['b','ders',500,12],['b','odeme',2000,12],['b','ders',500,5],['c','ders',750,8],['c','odeme',750,8]].forEach(function(x){d.har.push({id:uid(),s:x[0],t:x[1],tutar:x[2],d:g(x[3])})});return d}
+function yedek(){var ad='ozel-ders-yedek-'+ds(new Date())+'.json',b=new Blob([JSON.stringify({app:'ozel-ders-defteri',ogr:S.ogr,har:S.har},null,1)],{type:'application/json'});
+ try{var fl=new File([b],ad,{type:'application/json'});if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[fl]})){navigator.share({files:[fl]}).then(function(){ek('-yedek',ds(new Date()));render()},function(){});return}}catch(e){}
+ var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=ad;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},800);ek('-yedek',ds(new Date()));render();toast('Yedek hazır')}
+
+document.addEventListener('submit',function(e){e.preventDefault();var f=e.target,k=f.getAttribute('data-form'),el=f.elements,id=f.getAttribute('data-id');
+ if(k==='ogr'){var ad=el.ad.value.trim(),u=num(el.ucret.value);if(!ad)return toast('Öğrencinin adını yaz');if(!(u>=0)||u===null)return toast('Ders ücretini yaz');
+  if(id){var o=ogr(id);o.ad=ad;o.ucret=u}else S.ogr.push({id:uid(),ad:ad,ucret:u});close_();save();return}
+ var v=num(el.tutar.value),d=el.d.value;if(!(v>0))return toast('Tutarı yaz');if(!isDate(d))return toast('Tarihi seç');
+ if(k==='hduz'){var hx=S.har.filter(function(x){return x.id===id})[0];if(!hx)return close_();hx.tutar=v;hx.d=d;save();detay(hx.s);return toast('Düzeltildi')}
+ S.har.push({id:uid(),s:id,t:k,tutar:v,d:d});close_();save();toast('Kaydedildi')});
+document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b)return;var a=b.getAttribute('data-act'),id=b.getAttribute('data-id'),o=id&&ogr(id);
+ if(a==='bg'){if(e.target===b)close_();return}
+ if(a==='kapat')return close_();
+ if(a==='snapgeri'){if(SNAP){S=clean(JSON.parse(SNAP));SNAP=null;close_();save();toast('Geri alındı')}return}
+ if(a==='yazi'){ek('-yazi',b.getAttribute('data-n'));yazi();return close_()}
+ if(a==='hduz'){var hd=S.har.filter(function(x){return x.id===id})[0];if(hd)open_(bas(hd.t==='ders'?'Dersi düzelt':'Ödemeyi düzelt')+'<form data-form="hduz" data-id="'+id+'" novalidate>'+F('Kaç lira?','tutar','number',hd.tutar,'inputmode="decimal" min="0" step="any"')+F('Hangi gün?','d','date',hd.d)+'<button class="btn pri block">Kaydet</button></form>');return}
+ if(a==='ders'){var h={id:uid(),s:id,t:'ders',tutar:o.ucret,d:ds(new Date())};S.har.push(h);save();return toast(o.ad.split(' ')[0]+': ders yazıldı',h.id)}
+ if(a==='gerial'){S.har=S.har.filter(function(x){return x.id!==id});save();return toast('Geri alındı')}
+ if(a==='odedi')return open_(bas(esc(o.ad)+' ödedi')+'<form data-form="odeme" data-id="'+id+'" novalidate>'+F('Kaç lira?','tutar','number',borc(id)>0?borc(id):o.ucret,'inputmode="decimal" min="0" step="any"')+F('Ne zaman?','d','date',ds(new Date()))+'<button class="btn pri block">Kaydet</button></form>');
+ if(a==='eski')return open_(bas(esc(o.ad)+': ders ekle')+'<form data-form="ders" data-id="'+id+'" novalidate>'+F('Kaç lira?','tutar','number',o.ucret,'inputmode="decimal" min="0" step="any"')+F('Hangi gün?','d','date',ds(new Date()))+'<button class="btn pri block">Kaydet</button></form>');
+ if(a==='yeni')return open_(bas('Yeni öğrenci')+'<form data-form="ogr" novalidate>'+F('Adı','ad','text','','maxlength="40"')+F('Bir dersi kaç lira?','ucret','number','','inputmode="decimal" min="0" step="any"')+'<button class="btn pri block">Kaydet</button></form>');
+ if(a==='duz')return open_(bas('Öğrenci')+'<form data-form="ogr" data-id="'+id+'" novalidate>'+F('Adı','ad','text',o.ad,'maxlength="40"')+F('Bir dersi kaç lira?','ucret','number',o.ucret,'inputmode="decimal" min="0" step="any"')+'<button class="btn pri block">Kaydet</button></form><button class="btn danger block" data-act="osil" data-id="'+id+'">Öğrenciyi sil</button>');
+ if(a==='osil'){if(confirm(o.ad+' ve bütün ders geçmişi silinsin mi?')){var sn=JSON.stringify(S);S.ogr=S.ogr.filter(function(x){return x.id!==id});S.har=S.har.filter(function(x){return x.s!==id});close_();save();silindi('Öğrenci silindi',sn)}return}
+ if(a==='detay')return detay(id);
+ if(a==='hsil'){var sn2=JSON.stringify(S),s=S.har.filter(function(x){return x.id===id})[0].s;S.har=S.har.filter(function(x){return x.id!==id});save();detay(s);silindi('Satır silindi',sn2);return}
+ if(a==='dokum'){var t=dokum(id);return open_(bas('Mesaj hazır')+'<textarea>'+esc(t)+'</textarea><div class="two" style="margin-top:10px"><button class="btn" data-act="kopya">Kopyala</button><button class="btn wa" data-act="wa">WhatsApp\'ta aç</button></div><p class="muted">Göndermeden önce metni değiştirebilirsin.</p>')}
+ if(a==='kopya'){kopyala($('#sheet textarea').value).then(function(ok){toast(ok?'Kopyalandı':'Metni seçip kopyala')});return}
+ if(a==='wa'){window.open('https://wa.me/?text='+encodeURIComponent($('#sheet textarea').value),'_blank','noopener');return}
+ if(a==='ornek'){S=ornek();return save()}
+ if(a==='kendi'){S=def();return save()}
+ if(a==='ayar')return open_(bas('Ayarlar')+'<p style="margin:0 0 6px"><b>Yazı boyutu</b></p><div class="two" style="margin-bottom:16px"><button class="btn'+(ek('-yazi')==='1'?'':' pri')+'" data-act="yazi" data-n="0">Normal</button><button class="btn'+(ek('-yazi')==='1'?' pri':'')+'" data-act="yazi" data-n="1">Daha büyük</button></div><p class="muted">Defterin yalnızca bu cihazda duruyor. Telefon bozulursa gider; ara sıra yedek al.</p><div class="two"><button class="btn pri" data-act="yedek">Yedek al</button><button class="btn" data-act="yukle">Yedeği yükle</button></div>');
+ if(a==='yedek')return yedek();
+ if(a==='yukle'){$('#file').value='';$('#file').click()}});
+$('#file').addEventListener('change',function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(o.app!=='ozel-ders-defteri')throw 0;if(S.ogr.length&&!S.ornek&&!confirm('Şu anki defterin yerine bu yedek gelsin mi?'))return;var sn=S.ogr.length&&!S.ornek?JSON.stringify(S):null;S=clean(o);S.ornek=false;close_();save();if(sn)silindi('Yedek yüklendi',sn);else toast('Yedek yüklendi')}catch(e){toast('Bu dosya bir Özel Ders Defteri yedeği değil')}};r.readAsText(f)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')close_()});
+yazi();render();
+var gunSon=ds(new Date());function gunBak(){var t=ds(new Date());if(t!==gunSon){gunSon=t;if(!$('#sheet').firstChild)render()}}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)gunBak()});window.addEventListener('focus',gunBak);setInterval(gunBak,60000);
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){});
+})();
+</script>
+</body>
+</html>

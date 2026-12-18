@@ -560,7 +560,7 @@ html[data-etk-hareket="kapali"] *{animation:none!important;transition:none!impor
   Kar.ac = async function (izinIste) {
     if (AZ.matches) { E.bildir('"Hareketi azalt" açık, kar kapalı'); return false; }
     // iPhone izni dokunuştan hemen sonra, hiçbir await'ten önce istenmeli
-    if (izinIste) Kar.sallamaAc(true); else if (depo.oku('sallama', null) !== false) sallamaHazirla();
+    if (depo.oku('sallama', null) !== false) { if (izinIste) Kar.sallamaAc(true); else sallamaHazirla(); }
     if (!kc) { kc = tuval(35); kg = kc.getContext('2d'); kBoyut(); }
     kAcik = true; depo.yaz('kar', true);
     try { if (navigator.getBattery) { const b = await navigator.getBattery(); azSayi = b.level < .2 && !b.charging; if (kc) kBoyut(); } } catch (_) { }
@@ -696,42 +696,46 @@ html[data-etk-hareket="kapali"] *{animation:none!important;transition:none!impor
     if (!dinliyor) { addEventListener('devicemotion', hareketDinle, { passive: true }); dinliyor = true; }
     E.durumDegisti();
   }
-  // iPhone: izin ancak dokunuşta istenebildiği için ilk dokunuşu bekle
+  // İzin kuralı: tercih kalıcıdır (etk_sallama). Reddedildiyse / ayardan kapatıldıysa bir daha sorulmaz.
+  // Önce dinlenir; olay geliyorsa izin zaten vardır, sorulmaz. Gelmiyorsa ilk dokunuşta istenir
+  // (iPhone ana ekran uygulaması kapanınca izni unutabilir; bu pencere sistemindir, biz kaldıramayız).
+  let izinli = false;
+  const destek = () => window.isSecureContext && typeof DeviceMotionEvent !== 'undefined';
+  const kapaliMi = () => depo.oku('sallama', null) === false;
   function ilkDokunus(ev) {
     if (ev.target.closest && ev.target.closest('[data-etk]')) return;
     removeEventListener('click', ilkDokunus, true); bekliyor = false;
-    Kar.sallamaAc(true);
+    if (!sinyal && !kapaliMi()) Kar.sallamaAc(true);
   }
   function sallamaHazirla() {
-    if (dinliyor || !window.isSecureContext || typeof DeviceMotionEvent === 'undefined') return;
-    if (!izinGerek()) return dinle();
-    if (!bekliyor && !reddedildi) { bekliyor = true; addEventListener('click', ilkDokunus, true); }
+    if (!destek() || kapaliMi()) return;
+    dinle();
+    if (izinGerek() && !sinyal && !izinli && !bekliyor) { bekliyor = true; addEventListener('click', ilkDokunus, true); }
   }
   Kar.sallamaAc = function (izinIste) {
-    if (dinliyor) return Promise.resolve(true);
-    if (!window.isSecureContext || typeof DeviceMotionEvent === 'undefined') return Promise.resolve(false);
-    if (!izinGerek()) { depo.yaz('sallama', true); dinle(); return Promise.resolve(true); }
+    if (!destek()) return Promise.resolve(false);
+    if (!izinGerek() || sinyal || izinli) { depo.yaz('sallama', true); dinle(); return Promise.resolve(true); }
     if (!izinIste) return Promise.resolve(false);
     if (izinSozu) return izinSozu;
     let istek;
     try { istek = DeviceMotionEvent.requestPermission(); } catch (e) { istek = Promise.reject(e); }
     izinSozu = istek.then((s) => {
       reddedildi = s !== 'granted';
-      if (reddedildi) { E.bildir('Sallama izni verilmedi'); E.durumDegisti(); return false; }
-      depo.yaz('sallama', true); dinle(); return true;
-    }, () => false).finally(() => { izinSozu = null; });
+      if (reddedildi) { depo.yaz('sallama', false); E.bildir('Sallama izni verilmedi'); E.durumDegisti(); return false; }
+      izinli = true; depo.yaz('sallama', true); dinle(); E.durumDegisti(); return true;
+    }, () => false).finally(() => { izinSozu = null; });     // dokunuş dışı çağrı vb.: tercih değişmez
     return izinSozu;
   };
   Kar.sallamaKapat = function () {
     removeEventListener('devicemotion', hareketDinle); removeEventListener('click', ilkDokunus, true);
     dinliyor = bekliyor = sinyal = false; depo.yaz('sallama', false); E.durumDegisti();
   };
-  Kar.sallamaVar = () => dinliyor;
+  Kar.sallamaVar = () => dinliyor && (!izinGerek() || sinyal || izinli);
   Kar.sallamaDurum = () => {
     if (typeof DeviceMotionEvent === 'undefined') return window.isSecureContext ? 'bu cihazda yok' : 'https adresi gerekli';
     if (!window.isSecureContext) return 'https adresi gerekli';
     if (reddedildi) return 'izin reddedildi';
-    if (dinliyor) return sinyal ? 'açık · sensör çalışıyor' : 'açık · sensörden veri yok';
+    if (Kar.sallamaVar()) return sinyal ? 'açık · sensör çalışıyor' : 'açık · sensörden veri yok';
     if (depo.oku('sallama', null) === false) return 'kapalı';
     return izinGerek() ? 'izin için dokun' : 'kapalı';
   };
@@ -1051,7 +1055,7 @@ function tsheet(x){var h='<h2>'+(x?'Tarihi düzenle':'Tarih ekle')+' <button cla
  return h+'<button class="btn pri block" type="submit">Kaydet</button></form>'}
 function ayar(){var h='<h2>Ayarlar <button class="x" data-act="kapat" aria-label="Kapat">×</button></h2>';
  h+='<h3>Yazı boyutu</h3><div class="row"><button class="btn'+(!S.buyuk?' on':'')+'" data-act="yazi" data-b="0">Normal</button><button class="btn'+(S.buyuk?' on':'')+'" data-act="yazi" data-b="1">Daha büyük</button></div>';
- var an=E.depo.oku('hareket',true);h+='<h3>Hareket</h3><div class="row"><button class="btn'+(an?' on':'')+'" data-act="anim" aria-pressed="'+an+'">Animasyonlar '+(an?'açık':'kapalı')+'</button><button class="btn'+(E.kar.acik()?' on':'')+'" data-act="karayar" aria-pressed="'+E.kar.acik()+'">Kar '+(E.kar.acik()?'açık':'kapalı')+'</button>'+(E.kar.acik()?'<button class="btn" data-act="silkele">Karı silkele</button><button class="btn" data-act="kters">Sallama yönünü ters çevir</button>':'')+'</div>'+(E.azalt()?'<p class="sub" style="margin:8px 0 0">Telefonda "Hareketi azalt" açık olduğu için animasyonlar kapalı.</p>':'');
+ var an=E.depo.oku('hareket',true);h+='<h3>Hareket</h3><div class="row"><button class="btn'+(an?' on':'')+'" data-act="anim" aria-pressed="'+an+'">Animasyonlar '+(an?'açık':'kapalı')+'</button><button class="btn'+(E.kar.acik()?' on':'')+'" data-act="karayar" aria-pressed="'+E.kar.acik()+'">Kar '+(E.kar.acik()?'açık':'kapalı')+'</button>'+(E.kar.acik()?'<button class="btn'+(E.depo.oku('sallama',null)!==false?' on':'')+'" data-act="ksalla">Sallama '+(E.depo.oku('sallama',null)!==false?'açık':'kapalı')+'</button><button class="btn" data-act="silkele">Karı silkele</button><button class="btn" data-act="kters">Sallama yönünü ters çevir</button>':'')+'</div>'+(E.azalt()?'<p class="sub" style="margin:8px 0 0">Telefonda "Hareketi azalt" açık olduğu için animasyonlar kapalı.</p>':'');
  h+='<h3>Araçlar</h3>'+S.arabalar.map(function(c){return '<div class="setrow"><input data-ch="ad" data-id="'+c.id+'" maxlength="40" value="'+esc(c.ad)+'" aria-label="Araç adı"><input data-ch="plaka" data-id="'+c.id+'" maxlength="20" value="'+esc(c.plaka)+'" placeholder="Plaka" style="max-width:130px" aria-label="Plaka">'+(S.arabalar.length>1?'<button class="mini bad" data-act="carsil" data-id="'+c.id+'" aria-label="Aracı sil">Sil</button>':'')+'</div>'}).join('');
  if(S.arabalar.length<10)h+='<div class="chips" style="margin-top:10px"><button class="btn sm" data-act="caradd" data-v="Annemin arabası">+ Anne</button><button class="btn sm" data-act="caradd" data-v="Babamın arabası">+ Baba</button><button class="btn sm" data-act="caradd" data-v="Benim arabam">+ Ben</button><button class="btn sm" data-act="caradd" data-v="">+ Başka</button></div>';
  h+='<h3>Yedek</h3><p class="sub" style="margin-top:0"><b>Bilgileriniz yalnızca bu telefonda, bu tarayıcıda saklanır.</b> Bir yere gönderilmez. Tarayıcı verisini silerseniz veya telefonu değiştirirseniz kaybolur. Bu yüzden ara sıra yedek alın; yedek dosyasını WhatsApp\'tan kendinize gönderebilirsiniz.</p><div class="row"><button class="btn" data-act="yedek">Yedek al</button><button class="btn" data-act="yukle">Yedeği yükle</button><button class="btn" data-act="excel">Excel\'e aktar</button></div>';
@@ -1213,6 +1217,7 @@ function onClick(e){var el=e.target.closest('[data-act]');if(!el)return;var a=el
  if(a==='kar'){karDegis();return}
  if(a==='karayar'){karDegis();setTimeout(ayar,250);return}
  if(a==='silkele'){closeSheet();E.kar.silkele();return}
+ if(a==='ksalla'){if(E.depo.oku('sallama',null)!==false){E.kar.sallamaKapat();toast('Sallama kapatıldı')}else E.kar.sallamaAc(true).then(function(ok){toast(ok?'Sallama açık':'Telefon sallama izni vermedi')});closeSheet();setTimeout(ayar,250);return}
  if(a==='kters'){var tr=!E.depo.oku('ters',false);E.depo.yaz('ters',tr);toast(tr?'Sallama yönü ters çevrildi':'Sallama yönü normal');return}
  if(a==='anim'){E.depo.yaz('hareket',!E.depo.oku('hareket',true));hareketUygula();if(!E.hareket()&&E.kar.acik()){E.kar.kapat()}karDugme();ayar();return}
  if(a==='basla'){S.welcomed=true;save();render();kurSheet();return}

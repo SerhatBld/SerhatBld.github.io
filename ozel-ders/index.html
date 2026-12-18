@@ -298,6 +298,45 @@ html[data-gizli] :is(.hero .n, .hero .d, .hero .dl2, .lg b, .tile .v, .kpi .v, .
 @keyframes acil{from{opacity:0;transform:translateY(-8px)}}
 html[data-etk-hareket="kapali"] *{animation:none!important;transition:none!important}
 @media print{.etk-tuval,.dalga,.karb,.gear{display:none!important}body{padding:0!important}}
+
+.hava-gok { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.hava-gok[hidden] { display: none; }
+.hava-gok i { position: absolute; display: none; border-radius: 50%; }
+
+.hava-gok[data-tur="gunes"] { background: radial-gradient(120% 80% at 90% 0%, rgba(255, 196, 92, .34), transparent 55%); }
+.hava-gok[data-tur="gunes"] i:first-child { display: block; top: -70px; left: auto; right: -60px; width: 260px; height: 260px; background: radial-gradient(circle, rgba(255, 236, 170, .95) 0 17%, rgba(255, 190, 80, .38) 30%, transparent 68%); }
+.hava-gok[data-tur="gunes"][data-gece="1"] { background: rgba(10, 18, 48, .38); }
+.hava-gok[data-tur="gunes"][data-gece="1"] i:first-child { top: 84px; left: auto; right: 6px; width: 110px; height: 110px; background: radial-gradient(circle, rgba(238, 244, 255, .92) 0 20%, rgba(170, 195, 255, .26) 34%, transparent 68%); }
+.hava-gok[data-tur="gunes"][data-gece="1"] i:nth-child(2) { display: block; inset: 0; width: 100%; height: 45%; border-radius: 0;
+  background-image: radial-gradient(1.2px 1.2px at 30px 40px, #fff, transparent), radial-gradient(1px 1px at 130px 90px, #dfe8ff, transparent), radial-gradient(1.4px 1.4px at 90px 160px, #fff, transparent), radial-gradient(1px 1px at 200px 30px, #fff, transparent); background-size: 240px 200px; opacity: .8; }
+
+.hava-gok:is([data-tur="bulut"], [data-tur="yagmur"], [data-tur="kar"]) { background: linear-gradient(rgba(120, 135, 160, .3), rgba(90, 100, 125, .12)); }
+.hava-gok[data-tur="yagmur"] { background: linear-gradient(rgba(40, 55, 85, .46), rgba(30, 40, 65, .24)); }
+.hava-gok:is([data-tur="bulut"], [data-tur="yagmur"], [data-tur="kar"]) i { display: block; width: 130vw; max-width: 760px; height: 230px; background: radial-gradient(closest-side, rgba(225, 232, 244, .34), rgba(225, 232, 244, .14) 60%, transparent); }
+.hava-gok i:nth-child(1) { top: -60px; left: -30vw; }
+.hava-gok:is([data-tur="bulut"], [data-tur="yagmur"], [data-tur="kar"]) i:nth-child(2) { top: 60px; left: 35vw; }
+.hava-gok:is([data-tur="bulut"], [data-tur="yagmur"], [data-tur="kar"]) i:nth-child(3) { top: -20px; left: 10vw; height: 170px; }
+.hava-gok:is([data-tur="bulut"], [data-tur="yagmur"], [data-tur="kar"])[data-gece="1"] { background: linear-gradient(rgba(14, 20, 44, .55), rgba(14, 20, 44, .28)); }
+.hava-gok:is([data-tur="bulut"], [data-tur="yagmur"], [data-tur="kar"])[data-gece="1"] i { opacity: .45; }
+html[data-tema="acik"] .hava-gok { opacity: .55; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hava-gok:is([data-tur="bulut"], [data-tur="yagmur"], [data-tur="kar"]) i { animation: hava-suz 46s ease-in-out infinite alternate; }
+  .hava-gok i:nth-child(2) { animation-duration: 62s !important; animation-direction: alternate-reverse !important; }
+  .hava-gok[data-tur="gunes"] i:first-child { animation: hava-nefes 7s ease-in-out infinite alternate; }
+  @keyframes hava-suz { to { transform: translateX(18vw); } }
+  @keyframes hava-nefes { to { transform: scale(1.08); opacity: .85; } }
+}
+html[data-etk-hareket="kapali"] .hava-gok i { animation: none !important; }
+
+.hava-yagmur { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: 35; pointer-events: none; }
+.profil-satir select { margin-left: auto; min-height: 44px; }
+.hava-kaynak { display: block; margin: 2px 0 0 4px; font-size: 12px; opacity: .75; color: inherit; }
+
+.hava-gok{z-index:-1}
+@media (prefers-color-scheme:light){.hava-gok{opacity:.55}}
+select[data-hava]{flex:1;min-width:8rem;min-height:2.75rem;border-radius:12px;padding:0 10px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid rgba(128,128,128,.4)}
+@media print{.hava-gok,.hava-yagmur{display:none!important}}
 </style>
 </head>
 <body>
@@ -787,6 +826,137 @@ html[data-etk-hareket="kapali"] *{animation:none!important;transition:none!impor
 
 </script>
 <script>
+/* Hava efekti (BLADE, Ece; uygulamalara uyarlayan Baran). Veri: Open-Meteo (anahtarsız; yalnız ticari olmayan kullanım, CC BY 4.0 — ayarlarda kaynak gösterilir).
+   Konum izni istenmez: il ayardan seçilir, yalnız il merkezinin koordinatı gönderilir. Kar için etkilesim.js kullanılır. */
+(function () {
+  'use strict';
+  const E = window.Etkilesim; if (!E) return;
+  const IL = 'Adana 37.00 35.32;Adıyaman 37.76 38.28;Afyonkarahisar 38.76 30.54;Ağrı 39.72 43.05;Amasya 40.65 35.83;Ankara 39.93 32.86;Antalya 36.90 30.70;Artvin 41.18 41.82;Aydın 37.85 27.84;Balıkesir 39.65 27.89;Bilecik 40.15 29.98;Bingöl 38.89 40.50;Bitlis 38.40 42.11;Bolu 40.74 31.61;Burdur 37.72 30.29;Bursa 40.19 29.06;Çanakkale 40.15 26.41;Çankırı 40.60 33.62;Çorum 40.55 34.95;Denizli 37.78 29.09;Diyarbakır 37.91 40.24;Edirne 41.68 26.56;Elazığ 38.68 39.22;Erzincan 39.75 39.49;Erzurum 39.90 41.27;Eskişehir 39.78 30.52;Gaziantep 37.07 37.38;Giresun 40.91 38.39;Gümüşhane 40.46 39.48;Hakkari 37.58 43.74;Hatay 36.20 36.16;Isparta 37.76 30.55;Mersin 36.80 34.63;İstanbul 41.01 28.98;İzmir 38.42 27.14;Kars 40.60 43.10;Kastamonu 41.38 33.78;Kayseri 38.72 35.49;Kırklareli 41.73 27.22;Kırşehir 39.15 34.16;Kocaeli 40.77 29.94;Konya 37.87 32.48;Kütahya 39.42 29.98;Malatya 38.35 38.31;Manisa 38.61 27.43;Kahramanmaraş 37.58 36.93;Mardin 37.31 40.74;Muğla 37.22 28.36;Muş 38.73 41.49;Nevşehir 38.62 34.71;Niğde 37.97 34.68;Ordu 40.98 37.88;Rize 41.02 40.52;Sakarya 40.77 30.40;Samsun 41.29 36.33;Siirt 37.93 41.95;Sinop 42.03 35.15;Sivas 39.75 37.02;Tekirdağ 40.98 27.51;Tokat 40.31 36.55;Trabzon 41.00 39.72;Tunceli 39.11 39.55;Şanlıurfa 37.16 38.79;Uşak 38.67 29.41;Van 38.49 43.38;Yozgat 39.82 34.81;Zonguldak 41.45 31.79;Aksaray 38.37 34.03;Bayburt 40.26 40.23;Karaman 37.18 33.22;Kırıkkale 39.85 33.51;Batman 37.88 41.13;Şırnak 37.52 42.46;Bartın 41.64 32.34;Ardahan 41.11 42.70;Iğdır 39.92 44.05;Yalova 40.65 29.27;Karabük 41.20 32.62;Kilis 36.72 37.12;Osmaniye 37.07 36.25;Düzce 40.84 31.16'
+    .split(';').map((s) => s.split(' ')).sort((a, b) => a[0].localeCompare(b[0], 'tr'));
+  const ADI = { gunes: 'güneşli', bulut: 'bulutlu', yagmur: 'yağmurlu', kar: 'karlı', kapali: 'kapalı' };
+  const oku = (k, v) => E.depo.oku('hava_' + k, v), yaz = (k, v) => E.depo.yaz('hava_' + k, v);
+  const H = window.Hava = { iller: IL.map((i) => i[0]), degisti: () => { } };
+  const sinif = (k) => k <= 1 ? 'gunes' : (k >= 71 && k <= 77) || k === 85 || k === 86 ? 'kar' : (k >= 51 && k <= 67) || k >= 80 ? 'yagmur' : 'bulut';
+  const geceSaati = () => { const s = new Date().getHours(); return s >= 19 || s < 7; };
+  let bekleyen = null;
+
+  H.mod = () => oku('mod', 'oto');
+  H.il = () => oku('il', '');
+  function simdiki() {
+    const m = H.mod(), son = oku('son', null), taze = son && son.il === H.il() ? son : null;
+    if (m !== 'oto') return { tur: m, gece: taze && Date.now() - taze.zaman < 36e5 ? !taze.gunduz : geceSaati() };
+    if (taze) return { tur: sinif(taze.kod), gece: Date.now() - taze.zaman < 36e5 ? !taze.gunduz : geceSaati() };
+    return { tur: E.depo.oku('kar', false) ? 'kar' : 'kapali', gece: geceSaati() };   // il yok: kar tercihi aynen kalır
+  }
+  H.durum = () => {
+    const s = simdiki(), son = oku('son', null);
+    if (H.mod() === 'kapali') return 'kapalı';
+    let m = ADI[s.tur] + (s.gece ? ' · gece' : ' · gündüz');
+    if (H.mod() === 'oto') m += son && son.il === H.il() ? ` · ${son.il} · ${new Date(son.zaman).toTimeString().slice(0, 5)}` : H.il() ? ' · veri bekleniyor' : ' · il seçilmedi';
+    return m;
+  };
+
+  H.getir = function (zorla) {
+    const ad = H.il(), il = IL.find((i) => i[0] === ad), son = oku('son', null);
+    if (H.mod() !== 'oto' || !il) return Promise.resolve();
+    if (!zorla && son && son.il === ad && Date.now() - son.zaman < 30 * 60e3) return Promise.resolve();
+    if (bekleyen) return bekleyen;
+    const kes = new AbortController(), z = setTimeout(() => kes.abort(), 8000);
+    bekleyen = fetch(`https://api.open-meteo.com/v1/forecast?latitude=${il[1]}&longitude=${il[2]}&current=weather_code,is_day&timezone=auto`, { signal: kes.signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
+      .then((r) => r.ok ? r.json() : Promise.reject(r.status))
+      .then((j) => { yaz('son', { il: ad, kod: j.current.weather_code, gunduz: !!j.current.is_day, zaman: Date.now() }); })
+      .catch(() => { })                                        // çevrimdışı: son durum kalır
+      .finally(() => { clearTimeout(z); bekleyen = null; if (H.il() !== ad) H.getir().then(H.uygula); });
+    return bekleyen;
+  };
+
+  // ---------- yağmur: ince çizgiler + camda damlalar (parmakla silinir) ----------
+  let yc, yg, yRaf = 0, ySon = 0, cizgi = [], damla = [], w = 0, h = 0;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function yBoyut() {
+    if (!yc) return;
+    const d = Math.min(devicePixelRatio || 1, 1.5); w = innerWidth; h = innerHeight;
+    yc.width = Math.round(w * d); yc.height = Math.round(h * d); yg.setTransform(d, 0, 0, d, 0, 0);
+    const n = Math.min((navigator.hardwareConcurrency || 4) <= 4 ? 45 : 80, Math.round(w / 6));
+    cizgi = Array.from({ length: n }, () => ({ x: rnd(0, w), y: rnd(-h, h), v: rnd(620, 900), u: rnd(10, 22) }));
+  }
+  function yAdim(t) {
+    yRaf = 0;
+    if (!yc || document.hidden) { ySon = 0; return; }
+    const dt = ySon ? Math.min(.05, (t - ySon) / 1000) : .016; ySon = t;
+    const acik = document.documentElement.dataset.tema === 'acik';
+    yg.clearRect(0, 0, w, h);
+    yg.strokeStyle = acik ? 'rgba(70,110,160,.45)' : 'rgba(190,215,255,.34)'; yg.lineWidth = 1.1; yg.beginPath();
+    for (const c of cizgi) {
+      c.y += c.v * dt; c.x += c.v * .12 * dt;
+      if (c.y > h) { c.y = -c.u; c.x = rnd(-w * .1, w); }
+      yg.moveTo(c.x, c.y); yg.lineTo(c.x + c.u * .12, c.y + c.u);
+    }
+    yg.stroke();
+    if (damla.length < 34 && Math.random() < dt * 4) damla.push({ x: rnd(8, w - 8), y: rnd(8, h - 8), r: rnd(1.6, 4.2), a: 0 });
+    for (const d of damla) {
+      d.a = Math.min(1, d.a + dt * 3);
+      if (d.r > 3.6) d.y += 9 * dt;                              // ağır damla yavaşça süzülür
+      yg.globalAlpha = d.a * .75;
+      yg.fillStyle = acik ? 'rgba(90,130,180,.35)' : 'rgba(200,222,255,.26)';
+      yg.beginPath(); yg.arc(d.x, d.y, d.r, 0, 6.2832); yg.fill();
+      yg.fillStyle = 'rgba(255,255,255,.8)'; yg.beginPath(); yg.arc(d.x - d.r * .3, d.y - d.r * .35, d.r * .28, 0, 6.2832); yg.fill();
+    }
+    yg.globalAlpha = 1;
+    damla = damla.filter((d) => d.y < h);
+    yRaf = requestAnimationFrame(yAdim);
+  }
+  const yBaslat = () => { if (yc && !yRaf) { ySon = 0; yRaf = requestAnimationFrame(yAdim); } };
+  function yagmur(ac) {
+    if (ac && !yc) {
+      yc = document.createElement('canvas'); yc.className = 'hava-yagmur'; yc.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(yc); yg = yc.getContext('2d'); yBoyut(); yBaslat();
+    } else if (!ac && yc) { cancelAnimationFrame(yRaf); yRaf = 0; yc.remove(); yc = null; damla = []; }
+  }
+  H.sil = (x, y) => { const once = damla.length; damla = damla.filter((d) => Math.hypot(d.x - x, d.y - y) > 34); return once - damla.length; };
+  H.olcum = () => ({ damla: damla.length, cizgi: yc ? cizgi.length : 0 });
+  addEventListener('touchmove', (e) => { const p = e.touches[0]; if (yc && p) H.sil(p.clientX, p.clientY); }, { passive: true });
+  addEventListener('pointermove', (e) => { if (yc && e.pointerType === 'mouse' && e.buttons === 1) H.sil(e.clientX, e.clientY); }, { passive: true });
+  addEventListener('resize', yBoyut);
+
+  // ---------- gök katmanı (güneş, bulut, gece): arka planın üstünde, yazıların altında ----------
+  let gok;
+  H.uygula = function () {
+    const s = simdiki(), hareket = E.hareket();
+    if (!gok) {
+      gok = document.createElement('div'); gok.className = 'hava-gok'; gok.setAttribute('aria-hidden', 'true'); gok.innerHTML = '<i></i><i></i><i></i>';
+      const sahne = document.querySelector('.sahne'); if (sahne) sahne.after(gok); else document.body.prepend(gok);
+    }
+    gok.dataset.tur = s.tur; gok.dataset.gece = s.gece ? '1' : '0';
+    gok.hidden = s.tur === 'kapali';
+    yagmur(s.tur === 'yagmur' && hareket);
+    if (s.tur === 'kar' && hareket) { if (!E.kar.acik()) E.kar.ac(false); } else if (E.kar.acik()) E.kar.kapat();
+    H.degisti();
+  };
+  H.sec = function (mod) { yaz('mod', mod); H.uygula(); H.getir().then(H.uygula); };
+  H.ilSec = function (ad) { yaz('il', ad); yaz('soruldu', true); H.uygula(); H.getir(true).then(H.uygula); };
+
+  H.ayarHtml = () => {
+    const sec = (v, m) => `<option value="${v}"${v === m ? ' selected' : ''}>`;
+    return '<h3>Hava efekti</h3><div class="row"><select data-hava="mod" aria-label="Hava efekti">' +
+      [['oto', 'Otomatik'], ['gunes', 'Güneşli'], ['bulut', 'Bulutlu'], ['yagmur', 'Yağmurlu'], ['kar', 'Karlı'], ['kapali', 'Kapalı']].map((o) => sec(o[0], H.mod()) + o[1] + '</option>').join('') +
+      '</select><select data-hava="il" aria-label="İl"><option value="">İl seç</option>' + H.iller.map((a) => sec(a, H.il()) + a + '</option>').join('') +
+      '</select></div><p class="sub" style="margin:8px 0 0"><span data-hava-durum>' + H.durum() + '</span>. İl seçersen yalnız il merkezinin koordinatı gönderilir, konum izni istenmez. Hava verisi: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0)</p>';
+  };
+  const durumYaz = () => document.querySelectorAll('[data-hava-durum]').forEach((x) => { x.textContent = H.durum(); });
+  document.addEventListener('change', (e) => {
+    const t = e.target, ne = t && t.dataset && t.dataset.hava; if (!ne) return;
+    if (ne === 'mod') { if (t.value !== 'kapali' && !E.azalt()) E.depo.yaz('hareket', true); H.sec(t.value); } else H.ilSec(t.value);
+    durumYaz(); H.getir().then(durumYaz);
+  });
+  H.baslat = function () {
+    H.uygula(); H.getir().then(H.uygula);
+    setInterval(() => { if (!document.hidden) H.getir().then(H.uygula); }, 30 * 60e3);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { yBaslat(); H.getir().then(H.uygula); } });
+  };
+})();
+</script>
+<script>
 (function(){
 'use strict';
 var KEY='bdl-ozel-ders-v1';
@@ -824,15 +994,15 @@ function kisAyi(){var a=new Date().getMonth();return a===11||a<2}
 function hareketUygula(){document.documentElement.dataset.etkHareket=E.depo.oku('hareket',true)?'acik':'kapali';document.documentElement.dataset.tema=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'acik':'koyu'}
 function karHtml(){var on=E.kar.acik();return (on||kisAyi())&&!E.azalt()?'<button class="gear karb'+(on?' on':'')+'" data-act="kar" aria-pressed="'+on+'" aria-label="Kış modu: kar yağsın"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 6.5l2.5-2M9.5 19.5l2.5-2 2.5 2"/></svg></button>':''}
 function ustBar(ad){return '<div class="top"><h1>'+ad+'</h1>'+karHtml()+'<button class="gear" data-act="ayar" aria-label="Ayarlar"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>'}
-function karDegis(){if(E.kar.acik()){E.kar.kapat();render();return}E.depo.yaz('hareket',true);hareketUygula();E.kar.ac(true).then(function(ok){render();if(ok)toast(E.kar.sallamaVar()?'Kar yağıyor. Telefonu salla, dökülsün.':'Kar yağıyor')})}
-function hareketAyar(){var an=E.depo.oku('hareket',true);return '<h3>Hareket</h3><div class="row"><button class="btn'+(an?' on':'')+'" data-act="anim" aria-pressed="'+an+'">Animasyonlar '+(an?'açık':'kapalı')+'</button><button class="btn'+(E.kar.acik()?' on':'')+'" data-act="karayar">Kar '+(E.kar.acik()?'açık':'kapalı')+'</button>'+(E.kar.acik()?'<button class="btn'+(E.depo.oku('sallama',null)!==false?' on':'')+'" data-act="ksalla">Sallama '+(E.depo.oku('sallama',null)!==false?'açık':'kapalı')+'</button><button class="btn" data-act="silkele">Karı silkele</button><button class="btn" data-act="kters">Sallama yönünü ters çevir</button>':'')+'</div>'}
+function karDegis(){if(E.kar.acik()){E.kar.kapat();window.Hava.sec('kapali');render();return}E.depo.yaz('hareket',true);hareketUygula();var p=E.kar.ac(true);window.Hava.sec('kar');p.then(function(ok){render();if(ok)toast(E.kar.sallamaVar()?'Kar yağıyor. Telefonu salla, dökülsün.':'Kar yağıyor')})}
+function hareketAyar(){var an=E.depo.oku('hareket',true);return window.Hava.ayarHtml()+'<h3>Hareket</h3><div class="row"><button class="btn'+(an?' on':'')+'" data-act="anim" aria-pressed="'+an+'">Animasyonlar '+(an?'açık':'kapalı')+'</button><button class="btn'+(E.kar.acik()?' on':'')+'" data-act="karayar">Kar '+(E.kar.acik()?'açık':'kapalı')+'</button>'+(E.kar.acik()?'<button class="btn'+(E.depo.oku('sallama',null)!==false?' on':'')+'" data-act="ksalla">Sallama '+(E.depo.oku('sallama',null)!==false?'açık':'kapalı')+'</button><button class="btn" data-act="silkele">Karı silkele</button><button class="btn" data-act="kters">Sallama yönünü ters çevir</button>':'')+'</div>'}
 function ortakTik(a){
  if(a==='kar'){karDegis();return true}
  if(a==='karayar'){karDegis();close_();return true}
  if(a==='silkele'){close_();E.kar.silkele();return true}
  if(a==='ksalla'){if(E.depo.oku('sallama',null)!==false){E.kar.sallamaKapat();toast('Sallama kapatıldı')}else E.kar.sallamaAc(true).then(function(ok){toast(ok?'Sallama açık':'Telefon sallama izni vermedi')});close_();return true}
  if(a==='kters'){var tr=!E.depo.oku('ters',false);E.depo.yaz('ters',tr);toast(tr?'Sallama yönü ters çevrildi':'Sallama yönü normal');return true}
- if(a==='anim'){E.depo.yaz('hareket',!E.depo.oku('hareket',true));hareketUygula();if(!E.hareket()&&E.kar.acik())E.kar.kapat();close_();render();toast(E.hareket()?'Animasyonlar açık':'Animasyonlar kapalı');return true}
+ if(a==='anim'){E.depo.yaz('hareket',!E.depo.oku('hareket',true));hareketUygula();window.Hava.uygula();if(!E.hareket()&&E.kar.acik())E.kar.kapat();close_();render();toast(E.hareket()?'Animasyonlar açık':'Animasyonlar kapalı');return true}
  return false}
 function kutlaSonra(){setTimeout(function(){E.kutla()},60)}
 var SAYI=null;
@@ -921,7 +1091,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-act]
  if(a==='yukle'){$('#file').value='';$('#file').click()}});
 $('#file').addEventListener('change',function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(o.app!=='ozel-ders-defteri')throw 0;if(S.ogr.length&&!S.ornek&&!confirm('Şu anki defterin yerine bu yedek gelsin mi?'))return;var sn=S.ogr.length&&!S.ornek?JSON.stringify(S):null;S=clean(o);S.ornek=false;close_();save();if(sn)silindi('Yedek yüklendi',sn);else toast('Yedek yüklendi')}catch(e){toast('Bu dosya bir Özel Ders Defteri yedeği değil')}};r.readAsText(f)});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')close_()});
-yazi();hareketUygula();render();if(E.depo.oku('kar',false))E.kar.ac(false).then(render);
+yazi();hareketUygula();render();window.Hava.degisti=function(){var b=document.querySelector('.karb');if(b)b.classList.toggle('on',E.kar.acik())};window.Hava.baslat();
 var gunSon=ds(new Date());function gunBak(){var t=ds(new Date());if(t!==gunSon){gunSon=t;if(!$('#sheet').firstChild)render()}}
 document.addEventListener('visibilitychange',function(){if(!document.hidden)gunBak()});window.addEventListener('focus',gunBak);setInterval(gunBak,60000);
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){});
